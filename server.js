@@ -194,36 +194,24 @@ app.post("/api/chat", async (req, res) => {
 
 app.post("/api/image", async (req, res) => {
   try {
-    if (!openai) {
-      return sendError(res, "OPENAI_API_KEY is missing.", 503);
-    }
-
     const prompt = String(req.body.prompt || "").trim();
+    if (!prompt) return sendError(res, "Please describe the image you want.", 400);
 
-    if (!prompt) {
-      return sendError(res, "Please describe the image you want.", 400);
-    }
+    const response = await fetch(
+      "https://jenish-image-generator.jenishbasnet200.workers.dev",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      }
+    );
 
-    const result = await openai.images.generate({
-      model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-1",
-      prompt,
-      size: "1024x1024"
-    });
+    if (!response.ok) throw new Error(await response.text());
 
-    const generated = result.data?.[0];
+    const buffer = Buffer.from(await response.arrayBuffer());
+    const type = response.headers.get("content-type") || "image/png";
 
-    if (!generated) {
-      throw new Error("The image provider returned no image.");
-    }
-
-    const image = generated.b64_json
-      ? `data:image/png;base64,${generated.b64_json}`
-      : generated.url;
-
-    if (!image) throw new Error("No image data was returned.");
-
-    res.json({ image });
-
+    res.json({ image: `data:${type};base64,${buffer.toString("base64")}` });
   } catch (error) {
     console.error("Image error:", error.message);
     sendError(res, error.message || "Image generation failed.");
