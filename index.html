@@ -193,6 +193,35 @@ footer {
   box-shadow: none !important;
   transform: scale(1);
 }
+\n
+/* WEB BUTTON ACTIVE GLOW */
+#webBtn {
+  transition: box-shadow .25s ease, color .25s ease,
+              background .25s ease, transform .25s ease;
+}
+
+#webBtn.on {
+  color: #fff !important;
+  background: linear-gradient(110deg, #087eff, #8b5cf6) !important;
+  animation: webGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes webGlow {
+  0%, 100% {
+    box-shadow: 0 0 5px #168bff, 0 0 12px #168bff66;
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 12px #168bff, 0 0 25px #8b5cf6bb;
+    transform: scale(1.04);
+  }
+}
+
+#webBtn:not(.on) {
+  animation: none !important;
+  box-shadow: none !important;
+  transform: scale(1);
+}
 \n</style></head><body class="welcome">
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="cloud-world" aria-hidden="true">
